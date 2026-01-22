@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>ระบบประเมินครู - วิทยาลัยอาชีวศึกษาสายบุรี</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #800000;
+            --primary-hover: #5c0000;
+            --bg-gradient: linear-gradient(135deg, #4a0404 0%, #8b0000 100%);
+            --white: #ffffff;
+            --text-main: #1e293b;
+            --text-sub: #64748b;
+            --border: #e2e8f0;
+            --lvl-1: #ef4444; --lvl-2: #f97316; --lvl-3: #eab308; --lvl-4: #84cc16; --lvl-5: #16a34a;
+        }
+
+        * { box-sizing: border-box; font-family: 'Kanit', sans-serif; }
+        body { background-image: var(--bg-gradient); background-attachment: fixed; margin: 0; padding: 20px; min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+
+        .container { width: 100%; max-width: 900px; background: rgba(255, 255, 255, 0.98); padding: 30px; border-radius: 20px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); }
+        .header-section { text-align: center; margin-bottom: 25px; border-bottom: 3px solid var(--primary); padding-bottom: 15px; }
+        
+        .logo-container { text-align: center; margin-bottom: 20px; }
+        .college-logo { width: 120px; height: auto; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2)); }
+        .college-name { font-size: 1.5rem; font-weight: 600; color: var(--primary); margin-top: 10px; }
+
+        h1, h2 { color: var(--primary); text-align: center; }
+        
+        .rating-legend-box { background: var(--primary); color: white; padding: 20px; border-radius: 15px; margin-bottom: 25px; }
+        .legend-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; text-align: center; font-size: 0.8rem; }
+        .l-item strong { font-size: 1.2rem; display: block; }
+        .l-color { height: 6px; border-radius: 10px; margin-top: 8px; }
+
+        .btn-group { display: flex; gap: 12px; margin-top: 25px; }
+        button { padding: 14px; border: none; border-radius: 10px; font-size: 1rem; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-main { background: var(--primary); color: white; flex: 1; }
+        .btn-main:disabled { background: #999; cursor: not-allowed; }
+        .btn-outline { background: white; border: 2px solid var(--primary); color: var(--primary); flex: 1; }
+        .btn-sm { padding: 6px 12px; font-size: 0.8rem; border-radius: 6px; flex: none; }
+
+        label { font-weight: 500; color: var(--text-main); display: block; margin-top: 10px; }
+        input, select, textarea { width: 100%; padding: 12px; margin-top: 5px; border-radius: 8px; border: 2px solid var(--border); font-size: 1rem; }
+        textarea { resize: vertical; min-height: 100px; }
+
+        .question-card { background: #ffffff; border-left: 5px solid var(--primary); padding: 20px; border-radius: 12px; margin-bottom: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .rating-group { display: flex; justify-content: space-between; gap: 8px; margin-top: 15px; }
+        .rating-group label { flex: 1; cursor: pointer; margin-top: 0; }
+        .rating-group input { display: none; }
+        
+        .rating-box { 
+            height: 50px; display: flex; align-items: center; justify-content: center; 
+            border-radius: 8px; background: #f1f5f9; border: 2px solid #e2e8f0; 
+            color: #64748b; font-weight: 700; font-size: 1.2rem; transition: all 0.2s ease;
+        }
+
+        input:checked + .r1 { background: var(--lvl-1); color: white; border-color: var(--lvl-1); }
+        input:checked + .r2 { background: var(--lvl-2); color: white; border-color: var(--lvl-2); }
+        input:checked + .r3 { background: var(--lvl-3); color: white; border-color: var(--lvl-3); }
+        input:checked + .r4 { background: var(--lvl-4); color: white; border-color: var(--lvl-4); }
+        input:checked + .r5 { background: var(--lvl-5); color: white; border-color: var(--lvl-5); }
+
+        .table-container { overflow-x: auto; margin-top: 15px; border-radius: 12px; border: 1px solid var(--border); }
+        table { width: 100%; border-collapse: collapse; background: white; min-width: 700px; }
+        th { background: var(--primary); color: white; padding: 12px; text-align: left; }
+        td { padding: 12px; border-top: 1px solid #f1f5f9; }
+        
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; border: 1px solid var(--primary); color: var(--primary); }
+
+        .filter-section { background: #fdf2f2; padding: 20px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #ffcccc; }
+        .grid-filter { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; }
+
+        .hidden { display: none !important; }
+        .modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 20px; }
+        .modal-box { background: white; padding: 30px; border-radius: 15px; width: 100%; max-width: 500px; max-height: 80vh; overflow-y: auto; }
+        
+        .comment-item { padding: 10px; border-bottom: 1px solid #eee; text-align: left; color: var(--text-main); font-size: 0.95rem; }
+        .comment-item:last-child { border-bottom: none; }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <div class="header-section">
+        <div class="logo-container">
+            <img src="logo.png.png" alt="College Logo" class="college-logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/2231/2231649.png'">
+        </div>
+        <div class="college-name">วิทยาลัยอาชีวศึกษาสายบุรี</div>
+    </div>
+
+    <div id="homePage">
+        <h1>❤️ ระบบประเมินครูผู้สอน</h1>
+        <p style="text-align:center; color:var(--text-sub);">กรุณาเลือกรายการที่ต้องการดำเนินการ</p>
+        <div class="btn-group">
+            <button class="btn-main" onclick="goEval()">📝 เริ่มประเมินครู</button>
+            <button class="btn-outline" onclick="requestView()">📊 สรุปผลประเมิน</button>
+        </div>
+    </div>
+
+    <div id="evalPage" class="hidden">
+        <h2>แบบประเมินรายวิชา</h2>
+        
+        <div class="filter-section">
+            <div class="grid-filter">
+                <div>
+                    <label>ปีการศึกษา:</label>
+                    <select id="evalYear">
+                        <option value="2567">2567</option>
+                        <option value="2568" selected>2568</option>
+                        <option value="2569">2569</option>
+                    </select>
+                </div>
+                <div>
+                    <label>ภาคเรียน:</label>
+                    <select id="evalTerm">
+                        <option value="1">ภาคเรียนที่ 1</option>
+                        <option value="2">ภาคเรียนที่ 2</option>
+                    </select>
+                </div>
+                <div>
+                    <label>ครูผู้สอน:</label>
+                    <select id="teacherSelect"></select>
+                </div>
+            </div>
+        </div>
+
+        <div class="rating-legend-box">
+            <div style="text-align:center; margin-bottom:10px; font-weight:600;">เกณฑ์การให้คะแนน (คลิกที่ช่องตัวเลข)</div>
+            <div class="legend-grid">
+                <div class="l-item"><strong>1</strong>ปรับปรุงยิ่ง<div class="l-color" style="background:var(--lvl-1)"></div></div>
+                <div class="l-item"><strong>2</strong>ควรปรับปรุง<div class="l-color" style="background:var(--lvl-2)"></div></div>
+                <div class="l-item"><strong>3</strong>พอใช้<div class="l-color" style="background:var(--lvl-3)"></div></div>
+                <div class="l-item"><strong>4</strong>ดี<div class="l-color" style="background:var(--lvl-4)"></div></div>
+                <div class="l-item"><strong>5</strong>ดีเยี่ยม<div class="l-color" style="background:var(--lvl-5)"></div></div>
+            </div>
+        </div>
+
+        <div id="questionArea"></div>
+
+        <div class="question-card" style="border-left-color: #64748b;">
+            <span style="font-weight:600; color:var(--text-main); font-size:1.1rem;">📝 ข้อเสนอแนะเพิ่มเติม</span>
+            <textarea id="evalComment" placeholder="พิมพ์ข้อความที่ต้องการเสนอแนะต่อครูผู้สอน..."></textarea>
+        </div>
+
+        <div class="btn-group">
+            <button id="btnSubmit" class="btn-main" onclick="submitEval()">🚀 ส่งผลประเมิน</button>
+            <button class="btn-outline" onclick="backHome()">ยกเลิก</button>
+        </div>
+    </div>
+
+    <div id="viewPage" class="hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+            <h2 style="margin:0;">📊 สรุปผลการประเมิน</h2>
+            <button class="btn-outline" onclick="backHome()" style="flex:none; padding:5px 15px; font-size:0.8rem;">ออก</button>
+        </div>
+
+        <div class="filter-section">
+            <div class="grid-filter">
+                <div>
+                    <label>เลือกปีการศึกษา:</label>
+                    <select id="filterYear" onchange="renderTable()">
+                        <option value="all">ทั้งหมด</option>
+                        <option value="2567">2567</option>
+                        <option value="2568" selected>2568</option>
+                    </select>
+                </div>
+                <div>
+                    <label>เลือกภาคเรียน:</label>
+                    <select id="filterTerm" onchange="renderTable()">
+                        <option value="all">ทั้งหมด</option>
+                        <option value="1">ภาคเรียนที่ 1</option>
+                        <option value="2">ภาคเรียนที่ 2</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ครูผู้สอน</th>
+                        <th>ปี/ภาคเรียน</th>
+                        <th>จำนวนคน</th>
+                        <th>เฉลี่ย</th>
+                        <th>สรุป</th>
+                        <th>ข้อเสนอแนะ</th>
+                    </tr>
+                </thead>
+                <tbody id="resultTable"></tbody>
+            </table>
+        </div>
+        <button class="btn-main" onclick="backHome()" style="margin-top:20px; width:100%;">⬅ กลับหน้าหลัก</button>
+    </div>
+</div>
+
+<div id="passwordModal" class="modal">
+    <div class="modal-box" style="max-width:380px;">
+        <h3 style="color:var(--primary);">🔐 รหัสผ่านผู้บริหาร</h3>
+        <input type="password" id="passwordInput" placeholder="••••••" style="text-align:center;">
+        <div class="btn-group">
+            <button class="btn-main" onclick="checkPassword()">ยืนยัน</button>
+            <button class="btn-outline" onclick="closeModal('passwordModal')">ปิด</button>
+        </div>
+    </div>
+</div>
+
+<div id="commentModal" class="modal">
+    <div class="modal-box">
+        <h3 id="commentModalTitle" style="color:var(--primary); margin-top:0;"></h3>
+        <div id="commentList"></div>
+        <button class="btn-main" onclick="closeModal('commentModal')" style="margin-top:20px; width:100%;">ปิดหน้าต่าง</button>
+    </div>
+</div>
+
+<script>
+// --- ส่วนที่ต้องตั้งค่า ---
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwgMSKgp6eoELzPjgTwVdSlB9J4-d_-wwDAvzkx8sbuzIsWooDupePWK88OTE6RbQsl/exec"; 
+const VIEW_PASSWORD = "998877";
+// ----------------------
+
+const questions = [
+    "ครูเตรียมเนื้อหาการสอนมาอย่างดี",
+    "ครูอธิบายเนื้อหาชัดเจน เข้าใจง่าย",
+    "ครูเข้าสอนตรงเวลาและเต็มเวลา",
+    "ครูให้ความสนใจตอบข้อซักถาม",
+    "ครูมีเทคนิคการสอนที่น่าสนใจ",
+    "ครูเป็นแบบอย่างที่ดีให้นักเรียน",
+    "ความเป็นกันเอง, คุณธรรม, การสื่อสารนอกเวลาเรียน"
+];
+
+let teachers = ["ครูโซฟียะห์", "ครูซูลฟีย์", "ครูอับดุลเลาะห์", "ครูซับรี", "ครูเดียนา", "ครูอานีซะห์", 'ครูวีด๊าด', 'ซูมัยยะห์', 'ครูฮานาณ', 'ครูยามีลา', 'ครูต่วนอิลฟา', 'ครูมูอัมหมัด', 'ครูอับดุลอาดี', 'ครูฮากีม', 'ครูนครินทร์', 'ครูฟิรดาว', 'อุสตะอิสมาเเอล', 'อุสตะมุสลีมีน'];
+let evaluations = [];
+
+// ฟังก์ชันเริ่มต้น
+function renderQuestions() {
+    const area = document.getElementById("questionArea");
+    area.innerHTML = "";
+    questions.forEach((q, i) => {
+        area.innerHTML += `
+        <div class="question-card">
+            <span style="font-weight:600; color:var(--text-main); font-size:1.1rem;">${i + 1}. ${q}</span>
+            <div class="rating-group">
+                ${[1,2,3,4,5].map(v => `
+                    <label>
+                        <input type="radio" name="q${i}" value="${v}">
+                        <div class="rating-box r${v}">${v}</div>
+                    </label>
+                `).join("")}
+            </div>
+        </div>`;
+    });
+}
+
+function loadTeachers() {
+    const select = document.getElementById("teacherSelect");
+    select.innerHTML = '<option value="" disabled selected>-- เลือกครู --</option>';
+    teachers.forEach(t => select.innerHTML += `<option value="${t}">${t}</option>`);
+}
+
+// ฟังก์ชันนำทาง
+function goEval() {
+    document.getElementById("homePage").classList.add("hidden");
+    document.getElementById("evalPage").classList.remove("hidden");
+    renderQuestions();
+    loadTeachers();
+}
+
+function backHome() {
+    document.getElementById("evalPage").classList.add("hidden");
+    document.getElementById("viewPage").classList.add("hidden");
+    document.getElementById("homePage").classList.remove("hidden");
+}
+
+function requestView() {
+    document.getElementById("passwordModal").style.display = "flex";
+    document.getElementById("passwordInput").value = "";
+}
+
+function closeModal(id) {
+    document.getElementById(id).style.display = "none";
+}
+
+// ฟังก์ชันหลัก (เชื่อมต่อ Sheet)
+async function submitEval() {
+    const teacher = document.getElementById("teacherSelect").value;
+    if (!teacher) return alert("กรุณาเลือกชื่อครู");
+    
+    let total = 0;
+    for (let i = 0; i < questions.length; i++) {
+        let q = document.querySelector(`input[name=q${i}]:checked`);
+        if (!q) return alert("กรุณาตอบคะแนนให้ครบทุกข้อ");
+        total += parseInt(q.value);
+    }
+
+    const payload = {
+        teacher: teacher,
+        year: document.getElementById("evalYear").value,
+        term: document.getElementById("evalTerm").value,
+        score: total / questions.length,
+        comment: document.getElementById("evalComment").value.trim()
+    };
+
+    const btn = document.getElementById("btnSubmit");
+    btn.innerText = "⏳ กำลังบันทึก...";
+    btn.disabled = true;
+
+    try {
+        await fetch(SCRIPT_URL, {
+            method: 'POST',
+            body: JSON.stringify(payload)
+        });
+        alert("ส่งข้อมูลสำเร็จ ขอบคุณสำหรับการประเมินครับ!");
+        backHome();
+    } catch (e) {
+        alert("เกิดข้อผิดพลาดในการเชื่อมต่อฐานข้อมูล");
+    } finally {
+        btn.innerText = "🚀 ส่งผลประเมิน";
+        btn.disabled = false;
+    }
+}
+
+function checkPassword() {
+    if (document.getElementById("passwordInput").value === VIEW_PASSWORD) {
+        closeModal('passwordModal');
+        document.getElementById("homePage").classList.add("hidden");
+        document.getElementById("viewPage").classList.remove("hidden");
+        loadResults();
+    } else {
+        alert("รหัสผ่านไม่ถูกต้อง");
+    }
+}
+
+async function loadResults() {
+    const table = document.getElementById("resultTable");
+    table.innerHTML = `<tr><td colspan="6" style="text-align:center;">กำลังโหลดข้อมูล...</td></tr>`;
+    
+    try {
+        const response = await fetch(SCRIPT_URL);
+        evaluations = await response.json();
+        renderTable();
+    } catch (e) {
+        table.innerHTML = `<tr><td colspan="6" style="text-align:center; color:red;">โหลดข้อมูลไม่สำเร็จ</td></tr>`;
+    }
+}
+
+function renderTable() {
+    const table = document.getElementById("resultTable");
+    table.innerHTML = "";
+    const fYear = document.getElementById("filterYear").value;
+    const fTerm = document.getElementById("filterTerm").value;
+    
+    let filteredData = evaluations.filter(e => {
+        const matchYear = (fYear === "all" || e.year === fYear);
+        const matchTerm = (fTerm === "all" || e.term === fTerm);
+        return matchYear && matchTerm;
+    });
+
+    let summary = {};
+    filteredData.forEach(e => {
+        const key = `${e.teacher}|${e.year}|${e.term}`;
+        if (!summary[key]) summary[key] = { scores: [], comments: [] };
+        summary[key].scores.push(e.score);
+        if(e.comment) summary[key].comments.push(e.comment);
+    });
+
+    if (Object.keys(summary).length === 0) {
+        table.innerHTML = `<tr><td colspan="6" style="text-align:center;">ไม่พบข้อมูล</td></tr>`;
+        return;
+    }
+
+    for (let key in summary) {
+        let [tName, tYear, tTerm] = key.split('|');
+        let data = summary[key];
+        let avg = (data.scores.reduce((a, b) => a + b) / data.scores.length).toFixed(2);
+        let lv = avg >= 4.5 ? "ดีเยี่ยม" : avg >= 3.5 ? "ดี" : avg >= 2.5 ? "พอใช้" : "ควรปรับปรุง";
+        
+        let row = document.createElement("tr");
+        row.innerHTML = `
+            <td><strong>${tName}</strong></td>
+            <td>${tYear}/${tTerm}</td>
+            <td>${data.scores.length} คน</td>
+            <td style="color:var(--primary); font-weight:600;">${avg}</td>
+            <td><span class="badge">${lv}</span></td>
+            <td>
+                <button class="btn-outline btn-sm" onclick="showComments('${tName}', '${tYear}', '${tTerm}')">
+                    👁️ ดู (${data.comments.length})
+                </button>
+            </td>
+        `;
+        table.appendChild(row);
+    }
+}
+
+function showComments(name, year, term) {
+    const filtered = evaluations.filter(e => e.teacher === name && e.year === year && e.term === term && e.comment !== "");
+    document.getElementById("commentModalTitle").innerText = `ข้อเสนอแนะ: ${name}`;
+    const list = document.getElementById("commentList");
+    list.innerHTML = "";
+    
+    if (filtered.length === 0) {
+        list.innerHTML = "<p style='text-align:center; color:gray;'>ไม่มีข้อเสนอแนะ</p>";
+    } else {
+        filtered.forEach((item, idx) => {
+            list.innerHTML += `<div class="comment-item">${idx + 1}. ${item.comment}</div>`;
+        });
+    }
+    document.getElementById("commentModal").style.display = "flex";
+}
+
+// ปิด Modal เมื่อคลิกพื้นหลัง
+window.onclick = function(event) {
+    if (event.target.className === 'modal') {
+        event.target.style.display = "none";
+    }
+}
+</script>
+</body>
+</html>
